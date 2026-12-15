@@ -548,20 +548,4 @@ export default function App() {
               <Images className="w-4 h-4" />
               <span>Visual Gallery</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white">
-              奇幻畫廊（點擊放大檢視）
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {GALLERY_ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setLightboxItem(item)}
-                  className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] text-left focus:outline-none focus:ring-2 focus:ring-rose-300"
-                >
-                  <div className="aspect-[16/10] overflow-hidden">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="h-full w
+            <h2 className="text-2xl sm:text
