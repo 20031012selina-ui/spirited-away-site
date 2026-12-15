@@ -541,4 +541,617 @@ export default function App() {
         <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-stone-300">
           <span className="inline-block h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] animate-pulse" />
           <span>響應式預覽：</span>
-          <span className="font-semibold text-amber
+          <span className="font-semibold text-amber-300">
+            {isMobileSimulated ? '手機版 (Mobile 395px)' : '桌機版 (Desktop Full)'}
+          </span>
+        </div>
+
+        <div className="flex items-center rounded-full border border-white/15 bg-stone-900/90 p-1 shadow-inner">
+          <button
+            type="button"
+            onClick={() => {
+              setViewMode('desktop');
+              setMobileMenuOpen(false);
+            }}
+            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-300 ${
+              !isMobileSimulated
+                ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-stone-950 shadow-md'
+                : 'text-stone-400 hover:text-white'
+            }`}
+          >
+            <Monitor className="h-3.5 w-3.5" />
+            <span>桌機版</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setViewMode('mobile');
+              setMobileMenuOpen(false);
+            }}
+            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-300 ${
+              isMobileSimulated
+                ? 'bg-gradient-to-r from-rose-500 to-amber-600 text-white shadow-md'
+                : 'text-stone-400 hover:text-white'
+            }`}
+          >
+            <Smartphone className="h-3.5 w-3.5" />
+            <span>手機版</span>
+          </button>
+        </div>
+      </div>
+
+      {/* ========================================================
+          網站主容器：依據 viewMode 動態切換全幅桌機或擬真手機外框
+         ======================================================== */}
+      <div className={isMobileSimulated ? 'py-6 px-3 flex justify-center bg-[#040303]' : ''}>
+        <div
+          className={
+            isMobileSimulated
+              ? 'relative w-full max-w-[395px] h-[812px] overflow-y-auto overflow-x-hidden rounded-[44px] border-[8px] border-stone-800/90 bg-[#0a0808] shadow-[0_0_80px_rgba(245,158,11,0.15)] mobile-frame-scroll'
+              : 'relative w-full bg-[#0a0808] overflow-x-hidden'
+          }
+        >
+          <div
+            className="pointer-events-none fixed inset-0 z-20 opacity-[0.025]"
+            style={{
+              backgroundImage: `radial-gradient(#ffffff 0.75px, transparent 0.75px)`,
+              backgroundSize: '16px 16px',
+            }}
+          />
+
+          {isMobileSimulated && (
+            <div className="sticky top-0 z-40 flex justify-center bg-[#0a0808]/90 pt-2 pb-1 backdrop-blur-md">
+              <div className="h-5 w-28 rounded-full bg-black border border-white/10" />
+            </div>
+          )}
+
+          {/* 01. Header 導覽列 */}
+          <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0a0808]/80 backdrop-blur-xl">
+            <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+              <a
+                href="#top"
+                onClick={(e) => scrollToSection(e, '#top')}
+                className="flex items-center gap-2.5 text-sm sm:text-base font-bold tracking-[0.2em] text-amber-300"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-amber-400/40 bg-amber-500/10">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-400" />
+                </span>
+                <span>GHIBLI ARCHIVE</span>
+              </a>
+
+              {!isMobileSimulated && (
+                <nav className="hidden md:flex items-center gap-8 text-xs font-medium tracking-widest text-stone-300">
+                  {navLinks.map((link) => (
+                    <a
+                      key={link.name}
+                      href={link.href}
+                      onClick={(e) => scrollToSection(e, link.href)}
+                      className="relative py-1 transition-colors hover:text-amber-300 after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-0 after:bg-amber-400 after:transition-all hover:after:w-full"
+                    >
+                      {link.name}
+                    </a>
+                  ))}
+                </nav>
+              )}
+
+              <button
+                type="button"
+                className={`${isMobileSimulated ? 'flex' : 'flex md:hidden'} items-center justify-center rounded-xl border border-white/10 bg-white/5 p-2.5 text-stone-200 hover:bg-white/10 active:scale-95`}
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label="切換導覽選單"
+              >
+                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
+            </div>
+
+            {mobileMenuOpen && (
+              <nav className="border-t border-white/10 bg-[#120f0e]/95 px-5 py-3 space-y-1 backdrop-blur-xl">
+                {navLinks.map((link) => {
+                  const Icon = link.icon;
+                  return (
+                    <a
+                      key={link.name}
+                      href={link.href}
+                      onClick={(e) => scrollToSection(e, link.href)}
+                      className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium text-stone-200 hover:bg-amber-500/10 hover:text-amber-300"
+                    >
+                      <Icon className="h-4 w-4 text-amber-400" />
+                      <span>{link.name}</span>
+                    </a>
+                  );
+                })}
+              </nav>
+            )}
+          </header>
+
+          {/* 02. Hero 主視覺 */}
+          <section
+            id="top"
+            className={`relative flex items-center justify-center overflow-hidden ${
+              isMobileSimulated ? 'min-h-[580px] py-14 px-5' : 'min-h-[90vh] py-24 px-6'
+            }`}
+          >
+            <div
+              className="absolute inset-0 bg-cover bg-center opacity-40 scale-105 transition-transform duration-1000"
+              style={{
+                backgroundImage: `url('https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=1600&q=80')`,
+              }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0a0808]/80 via-[#0a0808]/55 to-[#0a0808]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,#0a0808_95%)]" />
+
+            <Particles count={isMobileSimulated ? 16 : 32} />
+
+            <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-80 w-80 rounded-full bg-amber-500/15 blur-[120px]" />
+
+            <div className="relative z-10 mx-auto max-w-4xl text-center">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-1.5 text-[11px] font-semibold tracking-[0.22em] text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.15)]">
+                <Award className="h-3.5 w-3.5 text-amber-400" />
+                <span>ACADEMY AWARD WINNER • 2001</span>
+              </div>
+
+              <h1
+                className={`font-cinema mb-4 font-black tracking-[0.12em] text-transparent bg-clip-text bg-gradient-to-b from-white via-amber-50 to-amber-200/80 drop-shadow-[0_6px_24px_rgba(0,0,0,0.8)] ${
+                  isMobileSimulated ? 'text-4xl' : 'text-6xl sm:text-8xl'
+                }`}
+              >
+                <TextAnimate text={MOVIE_DATA.titleZh} />
+              </h1>
+
+              <p
+                className={`mb-6 font-medium tracking-[0.28em] text-amber-200/70 ${
+                  isMobileSimulated ? 'text-[11px]' : 'text-sm sm:text-lg'
+                }`}
+              >
+                {MOVIE_DATA.titleEn}
+              </p>
+
+              <div className="mx-auto mb-6 flex items-center justify-center gap-3">
+                <span className="h-[1px] w-12 bg-gradient-to-r from-transparent to-amber-400/60" />
+                <Star className="h-3 w-3 text-amber-400 fill-amber-400" />
+                <span className="h-[1px] w-12 bg-gradient-to-l from-transparent to-amber-400/60" />
+              </div>
+
+              <p
+                className={`font-cinema mx-auto mb-10 max-w-2xl leading-relaxed text-stone-200/90 ${
+                  isMobileSimulated ? 'text-sm px-2' : 'text-lg sm:text-xl'
+                }`}
+              >
+                「{MOVIE_DATA.tagline}」
+              </p>
+
+              <div
+                className={`flex items-center justify-center gap-4 ${
+                  isMobileSimulated ? 'flex-col w-full' : 'flex-col sm:flex-row'
+                }`}
+              >
+                <ShimmerButton
+                  onClick={(e) => scrollToSection(e, '#trailer')}
+                  className={isMobileSimulated ? 'w-full' : ''}
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  觀看官方預告片
+                </ShimmerButton>
+                <a
+                  href="#synopsis"
+                  onClick={(e) => scrollToSection(e, '#synopsis')}
+                  className={`rounded-full border border-white/15 bg-white/[0.04] px-8 py-3.5 text-sm font-medium tracking-wider text-stone-200 backdrop-blur-md transition hover:border-amber-400/40 hover:bg-white/10 text-center ${
+                    isMobileSimulated ? 'w-full' : ''
+                  }`}
+                >
+                  探索故事世界
+                </a>
+              </div>
+
+              <div
+                className={`mt-14 grid border-t border-white/10 pt-8 ${
+                  isMobileSimulated ? 'grid-cols-3 gap-2' : 'grid-cols-3 gap-8 max-w-2xl mx-auto'
+                }`}
+              >
+                {MOVIE_DATA.stats.map((stat, idx) => (
+                  <div key={idx} className="text-center">
+                    <div className="text-[10px] sm:text-xs tracking-widest text-stone-400 mb-1">
+                      {stat.label}
+                    </div>
+                    <div
+                      className={`font-cinema font-bold text-amber-300 ${
+                        isMobileSimulated ? 'text-lg' : 'text-2xl sm:text-3xl'
+                      }`}
+                    >
+                      <NumberTicker value={stat.number} suffix={stat.suffix} />
+                    </div>
+                    <div className="mt-1 text-[10px] sm:text-xs text-stone-500">{stat.desc}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 03. Synopsis 劇情介紹 */}
+          <section
+            id="synopsis"
+            className={`mx-auto max-w-5xl ${isMobileSimulated ? 'px-4 py-10' : 'px-6 py-20'}`}
+          >
+            <BlurFade>
+              <div className="relative rounded-3xl p-[1px]">
+                <BorderBeam />
+
+                <div
+                  className={`relative z-10 rounded-3xl bg-gradient-to-b from-stone-900/90 to-[#0d0b0b]/95 backdrop-blur-xl ${
+                    isMobileSimulated ? 'p-6' : 'p-10 sm:p-14'
+                  }`}
+                >
+                  <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-rose-400">
+                    <span className="h-[1px] w-6 bg-rose-400" />
+                    <span>SYNOPSIS / 劇情簡介</span>
+                  </div>
+                  <h2
+                    className={`font-cinema mb-6 font-bold text-white ${
+                      isMobileSimulated ? 'text-xl' : 'text-3xl sm:text-4xl'
+                    }`}
+                  >
+                    迷失在神明澡堂的成長試煉
+                  </h2>
+                  <p
+                    className={`mb-9 text-stone-300/95 ${
+                      isMobileSimulated ? 'text-sm leading-7' : 'text-base sm:text-lg leading-9'
+                    }`}
+                  >
+                    {MOVIE_DATA.synopsis}
+                  </p>
+
+                  <div className="border-t border-white/10 pt-7">
+                    <h3 className="mb-4 text-xs font-semibold tracking-[0.2em] text-amber-300">
+                      作品核心亮點
+                    </h3>
+                    <div
+                      className={`grid gap-4 ${
+                        isMobileSimulated ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-3'
+                      }`}
+                    >
+                      {MOVIE_DATA.highlights.map((item, idx) => (
+                        <MagicCard key={idx} className="p-5">
+                          <span className="font-cinema mb-2 inline-block text-lg font-bold text-amber-400">
+                            {item.num}.
+                          </span>
+                          <h4 className="mb-1.5 text-sm font-bold text-stone-100">{item.title}</h4>
+                          <p className="text-xs leading-relaxed text-stone-400">{item.desc}</p>
+                        </MagicCard>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </BlurFade>
+          </section>
+
+          {/* 04. Movie Info 作品資訊 */}
+          <section
+            id="info"
+            className={`mx-auto max-w-5xl ${isMobileSimulated ? 'px-4 py-10' : 'px-6 py-16'}`}
+          >
+            <BlurFade>
+              <div className="mb-8">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-amber-400">
+                  <span className="h-[1px] w-6 bg-amber-400" />
+                  <span>MOVIE ARCHIVE / 作品檔案</span>
+                </div>
+                <h2
+                  className={`font-cinema mt-2 font-bold text-white ${
+                    isMobileSimulated ? 'text-xl' : 'text-3xl sm:text-4xl'
+                  }`}
+                >
+                  典藏製作規格
+                </h2>
+              </div>
+
+              <div
+                className={`grid gap-4 ${
+                  isMobileSimulated ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-3'
+                }`}
+              >
+                {MOVIE_DATA.info.map((item, idx) => {
+                  const Icon = item.icon;
+                  return (
+                    <MagicCard
+                      key={idx}
+                      className={`p-5 ${!isMobileSimulated && item.desktopSpan ? item.desktopSpan : ''}`}
+                    >
+                      <div className="flex items-start gap-3.5">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/25 bg-amber-500/10 text-amber-300">
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <div className="text-xs tracking-wider text-stone-400">{item.label}</div>
+                          <div className="mt-1 text-base sm:text-lg font-bold text-white">{item.value}</div>
+                          <div className="mt-0.5 text-xs text-stone-400">{item.sub}</div>
+                        </div>
+                      </div>
+                    </MagicCard>
+                  );
+                })}
+              </div>
+            </BlurFade>
+          </section>
+
+          {/* 05. Trailer 官方預告 */}
+          <section
+            id="trailer"
+            className={`mx-auto max-w-5xl ${isMobileSimulated ? 'px-4 py-10' : 'px-6 py-16'}`}
+          >
+            <BlurFade>
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-rose-400">
+                    <span className="h-[1px] w-6 bg-rose-400" />
+                    <span>OFFICIAL TRAILER / 預告片</span>
+                  </div>
+                  <h2
+                    className={`font-cinema mt-2 font-bold text-white ${
+                      isMobileSimulated ? 'text-xl' : 'text-3xl sm:text-4xl'
+                    }`}
+                  >
+                    重返油屋與神靈世界
+                  </h2>
+                </div>
+
+                <a
+                  href={MOVIE_DATA.trailerWatchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
+                >
+                  <span>在 YouTube 開啟</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+
+              <div className="relative rounded-3xl p-[1px]">
+                <BorderBeam />
+                <div className="relative z-10 overflow-hidden rounded-3xl bg-stone-950 aspect-video">
+                  <iframe
+                    className="h-full w-full"
+                    src={MOVIE_DATA.trailerEmbedUrl}
+                    title="神隱少女官方預告片"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+            </BlurFade>
+          </section>
+
+          {/* 06. Cast 聲優與角色陣容 */}
+          <section
+            id="cast"
+            className={`mx-auto max-w-6xl ${isMobileSimulated ? 'px-4 py-10' : 'px-6 py-16'}`}
+          >
+            <BlurFade>
+              <div className="mb-6 px-2">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-amber-400">
+                  <span className="h-[1px] w-6 bg-amber-400" />
+                  <span>VOICE CAST & CHARACTERS / 角色聲優</span>
+                </div>
+                <h2
+                  className={`font-cinema mt-2 font-bold text-white ${
+                    isMobileSimulated ? 'text-xl' : 'text-3xl sm:text-4xl'
+                  }`}
+                >
+                  油屋中的靈魂群像
+                </h2>
+                <p className="mt-2 text-xs sm:text-sm text-stone-400">
+                  滑鼠靠近可暫停滾動，點擊任一角色卡片可查看聲優、角色設定與多張劇照。
+                </p>
+              </div>
+
+              <Marquee>
+                {MOVIE_DATA.cast.map((person, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCharacter(person);
+                      setActiveCharImgIdx(0);
+                    }}
+                    className={`group relative flex w-64 sm:w-72 shrink-0 flex-col overflow-hidden rounded-2xl border bg-gradient-to-b text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-400/60 ${person.accent}`}
+                  >
+                    <div className="aspect-[4/3] w-full overflow-hidden bg-stone-900">
+                      <img
+                        src={person.image}
+                        alt={person.role}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between p-4">
+                      <div>
+                        <div className="text-[11px] font-medium tracking-wider text-amber-300/90">
+                          {person.enName}
+                        </div>
+                        <h3 className="font-cinema mt-1 text-base font-bold text-white">
+                          {person.role}
+                        </h3>
+                        <p className="mt-1 text-xs text-stone-300">聲優：{person.name}</p>
+                      </div>
+                      <p className="mt-3 line-clamp-2 text-xs italic text-stone-400">
+                        {person.quote}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </Marquee>
+            </BlurFade>
+          </section>
+
+          {/* 07. Gallery 劇照藝廊 */}
+          <section
+            id="gallery"
+            className={`mx-auto max-w-6xl ${isMobileSimulated ? 'px-4 py-10' : 'px-6 py-20'}`}
+          >
+            <BlurFade>
+              <div className="mb-8">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-rose-400">
+                  <span className="h-[1px] w-6 bg-rose-400" />
+                  <span>STILL GALLERY / 典藏劇照</span>
+                </div>
+                <h2
+                  className={`font-cinema mt-2 font-bold text-white ${
+                    isMobileSimulated ? 'text-xl' : 'text-3xl sm:text-4xl'
+                  }`}
+                >
+                  光影交織的神隱片段
+                </h2>
+              </div>
+
+              <div
+                className={`grid gap-5 ${
+                  isMobileSimulated ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                }`}
+              >
+                {MOVIE_DATA.gallery.map((item) => (
+                  <MagicCard
+                    key={item.id}
+                    onClick={() => setSelectedImage(item)}
+                    className="cursor-pointer"
+                  >
+                    <div className="aspect-[16/10] w-full overflow-hidden bg-stone-900">
+                      <img
+                        src={item.url}
+                        alt={item.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="p-4">
+                      <div className="text-[11px] font-semibold tracking-wider text-amber-300">
+                        {item.tag}
+                      </div>
+                      <h3 className="font-cinema mt-1 text-base font-bold text-white">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-400">
+                        {item.caption}
+                      </p>
+                    </div>
+                  </MagicCard>
+                ))}
+              </div>
+            </BlurFade>
+          </section>
+
+          {/* Footer */}
+          <footer className="border-t border-white/10 bg-[#070606] px-6 py-10 text-center text-xs text-stone-500">
+            <p className="font-cinema text-sm text-stone-300">神隱少女 SPIRITED AWAY • GHIBLI ARCHIVE</p>
+            <p className="mt-1.5">React × Tailwind CSS × Magic UI 作品導覽展示站</p>
+          </footer>
+        </div>
+      </div>
+
+      {/* ========================================================
+          角色詳情 Modal
+         ======================================================== */}
+      {selectedCharacter && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          onClick={() => setSelectedCharacter(null)}
+        >
+          <div
+            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-amber-400/30 bg-[#120f0e] p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedCharacter(null)}
+              className="absolute top-4 right-4 rounded-full border border-white/15 bg-white/10 p-2 text-stone-200 hover:bg-white/20"
+              aria-label="關閉角色視窗"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="aspect-video w-full overflow-hidden rounded-2xl bg-stone-900">
+              <img
+                src={selectedCharacter.gallery[activeCharImgIdx] || selectedCharacter.image}
+                alt={selectedCharacter.role}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            {selectedCharacter.gallery?.length > 1 && (
+              <div className="mt-3 flex gap-2.5">
+                {selectedCharacter.gallery.map((imgUrl, idx) => (
+                  <button
+                    key={imgUrl}
+                    type="button"
+                    onClick={() => setActiveCharImgIdx(idx)}
+                    className={`h-16 w-24 overflow-hidden rounded-xl border transition ${
+                      activeCharImgIdx === idx
+                        ? 'border-amber-400 ring-2 ring-amber-400/40'
+                        : 'border-white/10 opacity-60 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={imgUrl} alt="" className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-5 space-y-2">
+              <div className="text-xs font-semibold tracking-wider text-amber-300">
+                {selectedCharacter.enName} • 聲優：{selectedCharacter.name}
+              </div>
+              <h3 className="font-cinema text-2xl font-bold text-white">
+                {selectedCharacter.role}
+              </h3>
+              <blockquote className="border-l-2 border-amber-400 pl-3 text-sm italic text-amber-200/90">
+                {selectedCharacter.quote}
+              </blockquote>
+              <p className="pt-1 text-sm leading-relaxed text-stone-300">
+                {selectedCharacter.desc}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          劇照放大 Modal
+         ======================================================== */}
+      {selectedImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+          onClick={() => setSelectedImage(null)}
+        >
+          <div
+            className="relative max-w-3xl w-full overflow-hidden rounded-3xl border border-white/15 bg-[#120f0e] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedImage(null)}
+              className="absolute top-3 right-3 z-10 rounded-full bg-black/70 p-2 text-white hover:bg-black"
+              aria-label="關閉劇照檢視"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <img
+              src={selectedImage.url}
+              alt={selectedImage.title}
+              className="max-h-[70vh] w-full object-cover"
+            />
+            <div className="p-5">
+              <div className="text-xs font-semibold tracking-wider text-amber-300">
+                {selectedImage.tag}
+              </div>
+              <h3 className="font-cinema mt-1 text-xl font-bold text-white">
+                {selectedImage.title}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-stone-300">
+                {selectedImage.caption}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
