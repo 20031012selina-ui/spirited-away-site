@@ -548,4 +548,124 @@ export default function App() {
               <Images className="w-4 h-4" />
               <span>Visual Gallery</span>
             </div>
-            <h2 className="text-2xl sm:text
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">
+              奇幻畫廊（點擊放大檢視）
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {GALLERY_ITEMS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setLightboxItem(item)}
+                  className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] text-left focus:outline-none focus:ring-2 focus:ring-rose-300"
+                >
+                  <div className="aspect-[16/10] overflow-hidden">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="h-full w-full object-cover group-hover:scale-105 transition duration-500"
+                    />
+                  </div>
+                  <div className="p-3.5">
+                    <p className="font-semibold text-sm text-white">
+                      {item.title}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      {item.caption}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <footer className="mt-14 lg:mt-0 pt-8 border-t border-white/10 text-center text-xs text-slate-400 space-y-1">
+            <p>《神隱少女》電影介紹網站 · React + Tailwind CSS + Magic UI 風格展示</p>
+            <p>課程作業展示用途，角色與作品設定歸原創作者所有。</p>
+          </footer>
+        </div>
+      </main>
+
+      {lightboxItem && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setLightboxItem(null)}
+        >
+          <div
+            className="relative max-w-3xl w-full rounded-3xl border border-white/15 bg-[#121a2f] overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxItem(null)}
+              className="absolute top-3 right-3 z-10 rounded-full bg-black/60 p-2 text-white hover:bg-black/80 transition"
+              aria-label="關閉放大檢視"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <img
+              src={lightboxItem.image}
+              alt={lightboxItem.title}
+              className="w-full max-h-[70vh] object-cover"
+            />
+            <div className="p-5">
+              <h3 className="text-lg font-bold text-white">
+                {lightboxItem.title}
+              </h3>
+              <p className="text-sm text-slate-300 mt-1">
+                {lightboxItem.caption}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {trailerOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setTrailerOpen(false)}
+        >
+          <div
+            className="relative max-w-xl w-full rounded-3xl border border-white/15 bg-[#121a2f] p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-white">
+                《神隱少女》預告導覽說明
+              </h3>
+              <button
+                type="button"
+                onClick={() => setTrailerOpen(false)}
+                className="rounded-full bg-white/10 p-1.5 text-slate-200 hover:bg-white/20"
+                aria-label="關閉預告視窗"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              本展示站透過互動導覽呈現《神隱少女》的世界觀與 8 位核心角色。你可以直接點擊下方連結前往 YouTube 觀看相關預告片段，或回到頁面瀏覽角色與奇幻畫廊。
+            </p>
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setTrailerOpen(false)}
+                className="rounded-full border border-white/15 px-4 py-2 text-xs text-slate-200 hover:bg-white/5"
+              >
+                關閉
+              </button>
+              <a
+                href="https://www.youtube.com/results?search_query=Spirited+Away+trailer"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full bg-rose-400 px-5 py-2 text-xs font-bold text-slate-950 hover:brightness-105"
+              >
+                開啟 YouTube 搜尋
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
